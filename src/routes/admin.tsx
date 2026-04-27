@@ -1,0 +1,280 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSettings } from "@/contexts/SettingsContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
+import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon } from "lucide-react";
+
+export const Route = createFileRoute("/admin")({
+  component: AdminPanel,
+});
+
+function AdminPanel() {
+  const { user, isStaff, loading } = useAuth();
+  const { reload } = useSettings();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) navigate({ to: "/auth" });
+    else if (!isStaff) navigate({ to: "/dashboard" });
+  }, [user, isStaff, loading, navigate]);
+
+  const [stats, setStats] = useState({ users: 0, pending: 0, totalEarned: 0, activeAds: 0 });
+  const [users, setUsers] = useState<{ id: string; email: string | null; display_name: string | null; balance_usd: number; status: string }[]>([]);
+  const [withdrawals, setWithdrawals] = useState<{ id: string; user_id: string; amount_usd: number; method: string; account_number: string; status: string; created_at: string }[]>([]);
+  const [tasks, setTasks] = useState<{ id: string; title: string; reward_usd: number; duration_seconds: number; daily_limit: number; is_active: boolean }[]>([]);
+  const [ads, setAds] = useState<{ id: string; name: string; slot_type: string; network: string; priority: number; is_active: boolean }[]>([]);
+  const [settings, setSettings] = useState<{ bdt_per_usd: number; daily_task_limit: number; daily_spin_limit: number; daily_bonus_usd: number; min_withdrawal_usd: number; maintenance_mode: boolean; site_name: string } | null>(null);
+
+  const loadAll = async () => {
+    const [{ count: u }, { count: p }, { data: pAgg }, { count: a }] = await Promise.all([
+      supabase.from("profiles").select("*", { count: "exact", head: true }),
+      supabase.from("withdrawals").select("*", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("profiles").select("total_earned"),
+      supabase.from("ad_slots").select("*", { count: "exact", head: true }).eq("is_active", true),
+    ]);
+    const totalEarned = (pAgg ?? []).reduce((s, r) => s + Number(r.total_earned), 0);
+    setStats({ users: u ?? 0, pending: p ?? 0, totalEarned, activeAds: a ?? 0 });
+
+    const { data: us } = await supabase.from("profiles").select("id,email,display_name,balance_usd,status").order("created_at", { ascending: false }).limit(50);
+    setUsers(us ?? []);
+    const { data: ws } = await supabase.from("withdrawals").select("*").order("created_at", { ascending: false }).limit(50);
+    setWithdrawals(ws ?? []);
+    const { data: ts } = await supabase.from("tasks").select("*").order("created_at", { ascending: false });
+    setTasks(ts ?? []);
+    const { data: ads_ } = await supabase.from("ad_slots").select("*").order("priority", { ascending: false });
+    setAds(ads_ ?? []);
+    const { data: s } = await supabase.from("platform_settings").select("*").eq("id", 1).maybeSingle();
+    setSettings(s);
+  };
+
+  useEffect(() => { if (isStaff) loadAll(); }, [isStaff]);
+
+  const updateWithdrawal = async (id: string, status: "approved" | "rejected" | "paid", userId: string, amount: number) => {
+    await supabase.from("withdrawals").update({ status, processed_at: new Date().toISOString() }).eq("id", id);
+    if (status === "rejected") {
+      const { data: prof } = await supabase.from("profiles").select("balance_usd").eq("id", userId).maybeSingle();
+      if (prof) await supabase.from("profiles").update({ balance_usd: Number(prof.balance_usd) + amount }).eq("id", userId);
+    }
+    await supabase.from("notifications").insert({ user_id: userId, title: `Withdrawal ${status}`, body: `$${amount} ${status}`, type: status === "rejected" ? "error" : "success" });
+    toast.success(`Marked ${status}`);
+    loadAll();
+  };
+
+  const blockUser = async (id: string, status: "active" | "blocked" | "limited") => {
+    await supabase.from("profiles").update({ status }).eq("id", id);
+    toast.success(`User ${status}`);
+    loadAll();
+  };
+
+  // Task form
+  const [tt, setTt] = useState({ title: "", description: "", reward_usd: 0.01, duration_seconds: 20, daily_limit: 1 });
+  const addTask = async () => {
+    if (!tt.title) return toast.error("Title required");
+    const { error } = await supabase.from("tasks").insert(tt);
+    if (error) return toast.error(error.message);
+    toast.success("Task added"); setTt({ title: "", description: "", reward_usd: 0.01, duration_seconds: 20, daily_limit: 1 }); loadAll();
+  };
+  const toggleTask = async (id: string, v: boolean) => { await supabase.from("tasks").update({ is_active: v }).eq("id", id); loadAll(); };
+  const deleteTask = async (id: string) => { await supabase.from("tasks").delete().eq("id", id); loadAll(); };
+
+  // Ad form
+  const [ad, setAd] = useState({ name: "", slot_type: "banner", network: "custom", ad_code: "", priority: 5 });
+  const addAd = async () => {
+    if (!ad.name || !ad.ad_code) return toast.error("Name and code required");
+    const payload = { ...ad, slot_type: ad.slot_type as "header" | "footer" | "sidebar" | "popup" | "task" | "blog" | "spin", network: ad.network as "adsterra" | "startio" | "adsense" | "admob" | "custom" };
+    const { error } = await supabase.from("ad_slots").insert(payload);
+    if (error) return toast.error(error.message);
+    toast.success("Ad added"); setAd({ name: "", slot_type: "banner", network: "custom", ad_code: "", priority: 5 }); loadAll();
+  };
+  const toggleAd = async (id: string, v: boolean) => { await supabase.from("ad_slots").update({ is_active: v }).eq("id", id); loadAll(); };
+  const deleteAd = async (id: string) => { await supabase.from("ad_slots").delete().eq("id", id); loadAll(); };
+
+  const saveSettings = async () => {
+    if (!settings) return;
+    const { error } = await supabase.from("platform_settings").update(settings).eq("id", 1);
+    if (error) return toast.error(error.message);
+    toast.success("Settings saved");
+    reload();
+  };
+
+  // Broadcast notification
+  const [notif, setNotif] = useState({ title: "", body: "" });
+  const sendBroadcast = async () => {
+    if (!notif.title) return toast.error("Title required");
+    await supabase.from("notifications").insert({ title: notif.title, body: notif.body, is_broadcast: true, type: "info" });
+    toast.success("Broadcast sent"); setNotif({ title: "", body: "" });
+  };
+
+  if (loading || !user || !isStaff) return <div className="container mx-auto p-8 text-center text-muted-foreground">Loading...</div>;
+
+  const slotTypes = ["header", "footer", "sidebar", "popup", "task", "blog", "spin"];
+  const networks = ["adsterra", "startio", "adsense", "admob", "custom"];
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <h1 className="text-3xl font-bold gradient-text mb-1">Admin Panel</h1>
+      <p className="text-muted-foreground text-sm mb-6">Manage your earning platform</p>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {[
+          { icon: Users, l: "Total Users", v: stats.users },
+          { icon: Wallet, l: "Pending Withdrawals", v: stats.pending },
+          { icon: ListChecks, l: "Total Earned", v: `$${stats.totalEarned.toFixed(2)}` },
+          { icon: Megaphone, l: "Active Ads", v: stats.activeAds },
+        ].map((s) => (
+          <div key={s.l} className="glass p-5 rounded-2xl">
+            <s.icon className="h-6 w-6 text-primary mb-2" />
+            <div className="text-xs text-muted-foreground uppercase">{s.l}</div>
+            <div className="text-2xl font-bold">{s.v}</div>
+          </div>
+        ))}
+      </div>
+
+      <Tabs defaultValue="withdrawals">
+        <TabsList className="flex-wrap">
+          <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
+          <TabsTrigger value="users">Users</TabsTrigger>
+          <TabsTrigger value="tasks">Tasks</TabsTrigger>
+          <TabsTrigger value="ads">Ad Manager</TabsTrigger>
+          <TabsTrigger value="notify">Notifications</TabsTrigger>
+          <TabsTrigger value="settings"><SetIcon className="h-4 w-4 mr-1" />Settings</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="withdrawals" className="glass-strong p-6 rounded-2xl mt-4">
+          <div className="space-y-2">
+            {withdrawals.map((w) => (
+              <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-secondary/40">
+                <div>
+                  <div className="font-bold">${Number(w.amount_usd).toFixed(2)} via {w.method}</div>
+                  <div className="text-xs text-muted-foreground">Account: {w.account_number} · {new Date(w.created_at).toLocaleString()}</div>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <span className="text-xs px-2 py-1 rounded-full bg-secondary">{w.status}</span>
+                  {w.status === "pending" && (
+                    <>
+                      <Button size="sm" onClick={() => updateWithdrawal(w.id, "approved", w.user_id, Number(w.amount_usd))}>Approve</Button>
+                      <Button size="sm" variant="destructive" onClick={() => updateWithdrawal(w.id, "rejected", w.user_id, Number(w.amount_usd))}>Reject</Button>
+                    </>
+                  )}
+                  {w.status === "approved" && <Button size="sm" variant="outline" onClick={() => updateWithdrawal(w.id, "paid", w.user_id, Number(w.amount_usd))}>Mark paid</Button>}
+                </div>
+              </div>
+            ))}
+            {withdrawals.length === 0 && <p className="text-sm text-muted-foreground">No withdrawals.</p>}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="users" className="glass-strong p-6 rounded-2xl mt-4">
+          <div className="space-y-2">
+            {users.map((u) => (
+              <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-secondary/40">
+                <div>
+                  <div className="font-bold">{u.display_name ?? u.email ?? u.id.slice(0, 8)}</div>
+                  <div className="text-xs text-muted-foreground">{u.email} · Balance ${Number(u.balance_usd).toFixed(4)}</div>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <span className={`text-xs px-2 py-1 rounded-full ${u.status === "blocked" ? "bg-destructive/30" : u.status === "limited" ? "bg-warning/30" : "bg-success/30"}`}>{u.status}</span>
+                  <Select value={u.status} onValueChange={(v) => blockUser(u.id, v as "active" | "blocked" | "limited")}>
+                    <SelectTrigger className="w-32 h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="limited">Limit</SelectItem>
+                      <SelectItem value="blocked">Block</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="tasks" className="glass-strong p-6 rounded-2xl mt-4 space-y-4">
+          <div className="grid md:grid-cols-5 gap-2 p-4 rounded-lg bg-secondary/30">
+            <Input placeholder="Title" value={tt.title} onChange={(e) => setTt({ ...tt, title: e.target.value })} />
+            <Input placeholder="Reward USD" type="number" step="0.001" value={tt.reward_usd} onChange={(e) => setTt({ ...tt, reward_usd: parseFloat(e.target.value) })} />
+            <Input placeholder="Duration s" type="number" value={tt.duration_seconds} onChange={(e) => setTt({ ...tt, duration_seconds: parseInt(e.target.value) })} />
+            <Input placeholder="Daily limit" type="number" value={tt.daily_limit} onChange={(e) => setTt({ ...tt, daily_limit: parseInt(e.target.value) })} />
+            <Button onClick={addTask} className="gradient-bg text-primary-foreground">Add Task</Button>
+          </div>
+          <div className="space-y-2">
+            {tasks.map((t) => (
+              <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-secondary/40">
+                <div>
+                  <div className="font-bold">{t.title}</div>
+                  <div className="text-xs text-muted-foreground">${t.reward_usd} · {t.duration_seconds}s · {t.daily_limit}/day</div>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <Switch checked={t.is_active} onCheckedChange={(v) => toggleTask(t.id, v)} />
+                  <Button size="sm" variant="destructive" onClick={() => deleteTask(t.id)}>Delete</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="ads" className="glass-strong p-6 rounded-2xl mt-4 space-y-4">
+          <div className="grid md:grid-cols-2 gap-2 p-4 rounded-lg bg-secondary/30">
+            <Input placeholder="Ad name" value={ad.name} onChange={(e) => setAd({ ...ad, name: e.target.value })} />
+            <Select value={ad.slot_type} onValueChange={(v) => setAd({ ...ad, slot_type: v })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{slotTypes.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+            </Select>
+            <Select value={ad.network} onValueChange={(v) => setAd({ ...ad, network: v })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{networks.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
+            </Select>
+            <Input placeholder="Priority 1-10" type="number" min={1} max={10} value={ad.priority} onChange={(e) => setAd({ ...ad, priority: parseInt(e.target.value) })} />
+            <Textarea placeholder="Paste ad script/HTML/iframe code here..." className="md:col-span-2 font-mono text-xs h-32" value={ad.ad_code} onChange={(e) => setAd({ ...ad, ad_code: e.target.value })} />
+            <Button onClick={addAd} className="md:col-span-2 gradient-bg text-primary-foreground">Add Ad</Button>
+          </div>
+          <div className="space-y-2">
+            {ads.map((a) => (
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-secondary/40">
+                <div>
+                  <div className="font-bold">{a.name}</div>
+                  <div className="text-xs text-muted-foreground">{a.slot_type} · {a.network} · priority {a.priority}</div>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <Switch checked={a.is_active} onCheckedChange={(v) => toggleAd(a.id, v)} />
+                  <Button size="sm" variant="destructive" onClick={() => deleteAd(a.id)}>Delete</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="notify" className="glass-strong p-6 rounded-2xl mt-4 space-y-3">
+          <h3 className="font-bold">Send broadcast notification</h3>
+          <Input placeholder="Title" value={notif.title} onChange={(e) => setNotif({ ...notif, title: e.target.value })} />
+          <Textarea placeholder="Message body" value={notif.body} onChange={(e) => setNotif({ ...notif, body: e.target.value })} />
+          <Button onClick={sendBroadcast} className="gradient-bg text-primary-foreground">Send to all users</Button>
+        </TabsContent>
+
+        <TabsContent value="settings" className="glass-strong p-6 rounded-2xl mt-4 space-y-3">
+          {settings && (
+            <div className="grid md:grid-cols-2 gap-3">
+              <div><Label>Site name</Label><Input value={settings.site_name} onChange={(e) => setSettings({ ...settings, site_name: e.target.value })} /></div>
+              <div><Label>BDT per USD</Label><Input type="number" step="0.01" value={settings.bdt_per_usd} onChange={(e) => setSettings({ ...settings, bdt_per_usd: parseFloat(e.target.value) })} /></div>
+              <div><Label>Daily task limit (global)</Label><Input type="number" value={settings.daily_task_limit} onChange={(e) => setSettings({ ...settings, daily_task_limit: parseInt(e.target.value) })} /></div>
+              <div><Label>Daily spin limit</Label><Input type="number" value={settings.daily_spin_limit} onChange={(e) => setSettings({ ...settings, daily_spin_limit: parseInt(e.target.value) })} /></div>
+              <div><Label>Daily bonus USD</Label><Input type="number" step="0.001" value={settings.daily_bonus_usd} onChange={(e) => setSettings({ ...settings, daily_bonus_usd: parseFloat(e.target.value) })} /></div>
+              <div><Label>Min withdrawal USD</Label><Input type="number" step="0.01" value={settings.min_withdrawal_usd} onChange={(e) => setSettings({ ...settings, min_withdrawal_usd: parseFloat(e.target.value) })} /></div>
+              <div className="flex items-center gap-3"><Switch checked={settings.maintenance_mode} onCheckedChange={(v) => setSettings({ ...settings, maintenance_mode: v })} /><Label>Maintenance mode</Label></div>
+              <Button onClick={saveSettings} className="md:col-span-2 gradient-bg text-primary-foreground">Save Settings</Button>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
