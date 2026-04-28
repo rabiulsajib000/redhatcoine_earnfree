@@ -57,7 +57,35 @@ function AdminPanel() {
     const { data: ads_ } = await supabase.from("ad_slots").select("*").order("priority", { ascending: false });
     setAds(ads_ ?? []);
     const { data: s } = await supabase.from("platform_settings").select("*").eq("id", 1).maybeSingle();
-    setSettings(s);
+    setSettings(s as typeof settings);
+    const { data: kycs } = await supabase.from("kyc_submissions").select("*").order("submitted_at", { ascending: false }).limit(50);
+    setKycList(kycs ?? []);
+  };
+
+  const getSignedUrl = async (path: string) => {
+    if (signedUrls[path]) return signedUrls[path];
+    const { data } = await supabase.storage.from("kyc-documents").createSignedUrl(path, 300);
+    if (data?.signedUrl) {
+      setSignedUrls((prev) => ({ ...prev, [path]: data.signedUrl }));
+      return data.signedUrl;
+    }
+    return "";
+  };
+
+  const reviewKyc = async (id: string, userId: string, status: "approved" | "rejected") => {
+    const note = kycNotes[id] ?? null;
+    await supabase.from("kyc_submissions").update({
+      status, admin_note: note, reviewed_at: new Date().toISOString(), reviewed_by: user!.id,
+    }).eq("id", id);
+    await supabase.from("profiles").update({ kyc_status: status }).eq("id", userId);
+    await supabase.from("notifications").insert({
+      user_id: userId,
+      title: `KYC ${status}`,
+      body: status === "approved" ? "Your identity has been verified!" : (note || "Your KYC was rejected. Please resubmit."),
+      type: status === "approved" ? "success" : "error",
+    });
+    toast.success(`KYC ${status}`);
+    loadAll();
   };
 
   useEffect(() => { if (isStaff) loadAll(); }, [isStaff]);
