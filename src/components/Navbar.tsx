@@ -59,6 +59,7 @@ export function Navbar() {
       {user && <Link to="/spin" className="text-sm text-muted-foreground hover:text-foreground transition">Spin</Link>}
       {user && <Link to="/withdraw" className="text-sm text-muted-foreground hover:text-foreground transition">Withdraw</Link>}
       {user && <Link to="/referral" className="text-sm text-muted-foreground hover:text-foreground transition">Referral</Link>}
+      {user && <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground transition">Profile</Link>}
       <Link to="/blog" className="text-sm text-muted-foreground hover:text-foreground transition">Blog</Link>
       {isStaff && <Link to="/admin" className="text-sm gradient-text font-semibold">Admin</Link>}
       {isOwner && <Link to="/owner" className="text-sm gradient-text font-semibold">Owner</Link>}
@@ -135,6 +136,7 @@ export function Navbar() {
                   <DropdownMenuLabel className="text-xs text-muted-foreground">{user.email}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>Dashboard</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate({ to: "/profile" })}>Profile & KYC</DropdownMenuItem>
                   {isStaff && <DropdownMenuItem onClick={() => navigate({ to: "/admin" })}><Shield className="h-4 w-4 mr-2" />Admin Panel</DropdownMenuItem>}
                   {isOwner && <DropdownMenuItem onClick={() => navigate({ to: "/owner" })}><Crown className="h-4 w-4 mr-2" />Owner Panel</DropdownMenuItem>}
                   <DropdownMenuSeparator />

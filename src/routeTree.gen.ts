@@ -13,6 +13,7 @@ import { Route as WithdrawRouteImport } from './routes/withdraw'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as SpinRouteImport } from './routes/spin'
 import { Route as ReferralRouteImport } from './routes/referral'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -20,6 +21,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ApiGeoRouteImport } from './routes/api/geo'
 
 const WithdrawRoute = WithdrawRouteImport.update({
   id: '/withdraw',
@@ -39,6 +41,11 @@ const SpinRoute = SpinRouteImport.update({
 const ReferralRoute = ReferralRouteImport.update({
   id: '/referral',
   path: '/referral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerRoute = OwnerRouteImport.update({
@@ -76,6 +83,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGeoRoute = ApiGeoRouteImport.update({
+  id: '/api/geo',
+  path: '/api/geo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -83,10 +95,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/owner': typeof OwnerRoute
+  '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
+  '/api/geo': typeof ApiGeoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -96,10 +110,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/owner': typeof OwnerRoute
+  '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
+  '/api/geo': typeof ApiGeoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
 }
@@ -110,10 +126,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/owner': typeof OwnerRoute
+  '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
+  '/api/geo': typeof ApiGeoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -125,10 +143,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/owner'
+    | '/profile'
     | '/referral'
     | '/spin'
     | '/tasks'
     | '/withdraw'
+    | '/api/geo'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -138,10 +158,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/owner'
+    | '/profile'
     | '/referral'
     | '/spin'
     | '/tasks'
     | '/withdraw'
+    | '/api/geo'
     | '/blog/$slug'
     | '/blog'
   id:
@@ -151,10 +173,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/owner'
+    | '/profile'
     | '/referral'
     | '/spin'
     | '/tasks'
     | '/withdraw'
+    | '/api/geo'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesById: FileRoutesById
@@ -165,10 +189,12 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   OwnerRoute: typeof OwnerRoute
+  ProfileRoute: typeof ProfileRoute
   ReferralRoute: typeof ReferralRoute
   SpinRoute: typeof SpinRoute
   TasksRoute: typeof TasksRoute
   WithdrawRoute: typeof WithdrawRoute
+  ApiGeoRoute: typeof ApiGeoRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
@@ -201,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: '/referral'
       fullPath: '/referral'
       preLoaderRoute: typeof ReferralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/owner': {
@@ -252,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/geo': {
+      id: '/api/geo'
+      path: '/api/geo'
+      fullPath: '/api/geo'
+      preLoaderRoute: typeof ApiGeoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -261,10 +301,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   OwnerRoute: OwnerRoute,
+  ProfileRoute: ProfileRoute,
   ReferralRoute: ReferralRoute,
   SpinRoute: SpinRoute,
   TasksRoute: TasksRoute,
   WithdrawRoute: WithdrawRoute,
+  ApiGeoRoute: ApiGeoRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
 }

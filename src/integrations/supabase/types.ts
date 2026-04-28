@@ -146,6 +146,51 @@ export type Database = {
         }
         Relationships: []
       }
+      kyc_submissions: {
+        Row: {
+          admin_note: string | null
+          country: string
+          full_name: string
+          id: string
+          id_document_url: string
+          id_type: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          selfie_url: string
+          status: string
+          submitted_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          country: string
+          full_name: string
+          id?: string
+          id_document_url: string
+          id_type: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          selfie_url: string
+          status?: string
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          country?: string
+          full_name?: string
+          id?: string
+          id_document_url?: string
+          id_type?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          selfie_url?: string
+          status?: string
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
@@ -211,11 +256,15 @@ export type Database = {
       }
       platform_settings: {
         Row: {
+          allowed_countries: string[]
           bdt_per_usd: number
+          block_vpn: boolean
           daily_bonus_usd: number
           daily_spin_limit: number
           daily_task_limit: number
+          geo_restriction_enabled: boolean
           id: number
+          kyc_required_for_withdrawal: boolean
           maintenance_mode: boolean
           min_withdrawal_usd: number
           referral_bonus_usd: number
@@ -225,11 +274,15 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allowed_countries?: string[]
           bdt_per_usd?: number
+          block_vpn?: boolean
           daily_bonus_usd?: number
           daily_spin_limit?: number
           daily_task_limit?: number
+          geo_restriction_enabled?: boolean
           id?: number
+          kyc_required_for_withdrawal?: boolean
           maintenance_mode?: boolean
           min_withdrawal_usd?: number
           referral_bonus_usd?: number
@@ -239,11 +292,15 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allowed_countries?: string[]
           bdt_per_usd?: number
+          block_vpn?: boolean
           daily_bonus_usd?: number
           daily_spin_limit?: number
           daily_task_limit?: number
+          geo_restriction_enabled?: boolean
           id?: number
+          kyc_required_for_withdrawal?: boolean
           maintenance_mode?: boolean
           min_withdrawal_usd?: number
           referral_bonus_usd?: number
@@ -258,12 +315,14 @@ export type Database = {
         Row: {
           avatar_url: string | null
           balance_usd: number
+          country: string | null
           created_at: string
           device_id: string | null
           display_name: string | null
           email: string | null
           id: string
           ip_address: string | null
+          kyc_status: string
           preferred_currency: string
           referral_code: string
           referred_by: string | null
@@ -274,12 +333,14 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           balance_usd?: number
+          country?: string | null
           created_at?: string
           device_id?: string | null
           display_name?: string | null
           email?: string | null
           id: string
           ip_address?: string | null
+          kyc_status?: string
           preferred_currency?: string
           referral_code?: string
           referred_by?: string | null
@@ -290,12 +351,14 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           balance_usd?: number
+          country?: string | null
           created_at?: string
           device_id?: string | null
           display_name?: string | null
           email?: string | null
           id?: string
           ip_address?: string | null
+          kyc_status?: string
           preferred_currency?: string
           referral_code?: string
           referred_by?: string | null

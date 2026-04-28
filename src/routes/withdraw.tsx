@@ -18,11 +18,12 @@ interface WD { id: string; amount_usd: number; method: string; account_number: s
 
 function WithdrawPage() {
   const { user, loading } = useAuth();
-  const { format, minWithdrawalUsd } = useSettings();
+  const { format, minWithdrawalUsd, kycRequiredForWithdrawal } = useSettings();
   const navigate = useNavigate();
   const [methods, setMethods] = useState<Method[]>([]);
   const [history, setHistory] = useState<WD[]>([]);
   const [balance, setBalance] = useState(0);
+  const [kycStatus, setKycStatus] = useState<string>("none");
   const [methodCode, setMethodCode] = useState("");
   const [amount, setAmount] = useState("");
   const [account, setAccount] = useState("");
@@ -36,8 +37,11 @@ function WithdrawPage() {
     const { data: m } = await supabase.from("payment_methods").select("*").eq("is_active", true);
     setMethods((m ?? []) as Method[]);
     if (!user) return;
-    const { data: p } = await supabase.from("profiles").select("balance_usd").eq("id", user.id).maybeSingle();
-    if (p) setBalance(Number(p.balance_usd));
+    const { data: p } = await supabase.from("profiles").select("balance_usd,kyc_status").eq("id", user.id).maybeSingle();
+    if (p) {
+      setBalance(Number(p.balance_usd));
+      setKycStatus((p as { kyc_status?: string }).kyc_status ?? "none");
+    }
     const { data: h } = await supabase.from("withdrawals").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10);
     setHistory((h ?? []) as WD[]);
   };
@@ -51,6 +55,9 @@ function WithdrawPage() {
     if (amt < minWithdrawalUsd) return toast.error(`Min withdrawal is ${format(minWithdrawalUsd)}`);
     if (amt > balance) return toast.error("Insufficient balance");
     if (!methodCode || !account.trim()) return toast.error("Method and account required");
+    if (kycRequiredForWithdrawal && kycStatus !== "approved") {
+      return toast.error("Please complete KYC verification before withdrawing");
+    }
 
     setSubmitting(true);
     const { error: e1 } = await supabase.from("withdrawals").insert({
@@ -73,6 +80,12 @@ function WithdrawPage() {
       <div className="glass-strong p-6 rounded-2xl">
         <h1 className="text-2xl font-bold mb-1">Withdraw Earnings</h1>
         <p className="text-sm text-muted-foreground">Available: <span className="gradient-text font-bold">{format(balance)}</span></p>
+
+        {kycRequiredForWithdrawal && kycStatus !== "approved" && (
+          <div className="mt-4 p-3 rounded-lg bg-warning/10 border border-warning/30 text-sm">
+            ⚠️ KYC verification required. <a href="/profile" className="underline gradient-text font-bold">Verify your identity →</a>
+          </div>
+        )}
 
         <form onSubmit={submit} className="space-y-4 mt-6">
           <div>

@@ -14,6 +14,10 @@ interface SettingsValue {
   referralBonusUsd: number;
   maintenanceMode: boolean;
   siteName: string;
+  allowedCountries: string[];
+  geoRestrictionEnabled: boolean;
+  blockVpn: boolean;
+  kycRequiredForWithdrawal: boolean;
   currency: Currency;
   setCurrency: (c: Currency) => void;
   format: (usd: number) => string;
@@ -33,6 +37,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [referralBonusUsd, setReferralBonusUsd] = useState(0.1);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [siteName, setSiteName] = useState("EarnHub");
+  const [allowedCountries, setAllowedCountries] = useState<string[]>(["US", "GB", "IN", "BD"]);
+  const [geoRestrictionEnabled, setGeoRestrictionEnabled] = useState(false);
+  const [blockVpn, setBlockVpn] = useState(false);
+  const [kycRequiredForWithdrawal, setKycRequiredForWithdrawal] = useState(false);
   const [currency, setCurrencyState] = useState<Currency>(
     typeof window !== "undefined" ? ((localStorage.getItem("currency") as Currency) ?? "USD") : "USD"
   );
@@ -55,6 +63,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setReferralBonusUsd(Number(data.referral_bonus_usd));
       setMaintenanceMode(data.maintenance_mode);
       setSiteName(data.site_name);
+      const d = data as typeof data & {
+        allowed_countries?: string[];
+        geo_restriction_enabled?: boolean;
+        block_vpn?: boolean;
+        kyc_required_for_withdrawal?: boolean;
+      };
+      if (d.allowed_countries) setAllowedCountries(d.allowed_countries);
+      setGeoRestrictionEnabled(!!d.geo_restriction_enabled);
+      setBlockVpn(!!d.block_vpn);
+      setKycRequiredForWithdrawal(!!d.kyc_required_for_withdrawal);
     }
   };
 
@@ -74,7 +92,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       value={{
         bdtPerUsd, dailyTaskLimit, dailySpinLimit, dailyBonusUsd,
         spinMinUsd, spinMaxUsd, minWithdrawalUsd, referralBonusUsd,
-        maintenanceMode, siteName, currency, setCurrency, format, reload,
+        maintenanceMode, siteName, allowedCountries, geoRestrictionEnabled,
+        blockVpn, kycRequiredForWithdrawal,
+        currency, setCurrency, format, reload,
       }}
     >
       {children}
