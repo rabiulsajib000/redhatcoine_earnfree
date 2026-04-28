@@ -293,6 +293,75 @@ function AdminPanel() {
           <Button onClick={sendBroadcast} className="gradient-bg text-primary-foreground">Send to all users</Button>
         </TabsContent>
 
+        <TabsContent value="kyc" className="glass-strong p-6 rounded-2xl mt-4 space-y-3">
+          <h3 className="font-bold mb-2">KYC Submissions</h3>
+          {kycList.length === 0 && <p className="text-sm text-muted-foreground">No KYC submissions yet.</p>}
+          {kycList.map((k) => (
+            <div key={k.id} className="p-4 rounded-lg bg-secondary/40 space-y-3">
+              <div className="flex flex-wrap justify-between gap-2">
+                <div>
+                  <div className="font-bold">{k.full_name} <span className="text-xs text-muted-foreground">({k.country} · {k.id_type})</span></div>
+                  <div className="text-xs text-muted-foreground">User: {k.user_id.slice(0, 8)} · Submitted {new Date(k.submitted_at).toLocaleString()}</div>
+                </div>
+                <span className={`text-xs px-2 py-1 rounded-full font-bold ${k.status === "approved" ? "bg-success/30" : k.status === "rejected" ? "bg-destructive/30" : "bg-warning/30"}`}>{k.status}</span>
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                <Button size="sm" variant="outline" onClick={async () => { const u = await getSignedUrl(k.id_document_url); if (u) window.open(u, "_blank"); }}>View ID Document</Button>
+                <Button size="sm" variant="outline" onClick={async () => { const u = await getSignedUrl(k.selfie_url); if (u) window.open(u, "_blank"); }}>View Selfie</Button>
+              </div>
+              {k.status === "pending" && (
+                <>
+                  <Textarea placeholder="Admin note (shown to user if rejected)" value={kycNotes[k.id] ?? ""} onChange={(e) => setKycNotes({ ...kycNotes, [k.id]: e.target.value })} className="text-xs" />
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => reviewKyc(k.id, k.user_id, "approved")}>Approve</Button>
+                    <Button size="sm" variant="destructive" onClick={() => reviewKyc(k.id, k.user_id, "rejected")}>Reject</Button>
+                  </div>
+                </>
+              )}
+              {k.admin_note && k.status !== "pending" && (
+                <p className="text-xs text-muted-foreground italic">Note: {k.admin_note}</p>
+              )}
+            </div>
+          ))}
+        </TabsContent>
+
+        <TabsContent value="geo" className="glass-strong p-6 rounded-2xl mt-4 space-y-4">
+          {settings && (
+            <>
+              <h3 className="font-bold flex items-center gap-2"><Globe className="h-4 w-4" />Geo & Anti-Cheat Controls</h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/40">
+                  <div>
+                    <Label>Enable geo-restriction</Label>
+                    <p className="text-xs text-muted-foreground">Only allow visitors from countries listed below.</p>
+                  </div>
+                  <Switch checked={settings.geo_restriction_enabled} onCheckedChange={(v) => setSettings({ ...settings, geo_restriction_enabled: v })} />
+                </div>
+                <div>
+                  <Label>Allowed countries (ISO codes, comma separated)</Label>
+                  <Input value={(settings.allowed_countries ?? []).join(",")} onChange={(e) => setSettings({ ...settings, allowed_countries: e.target.value.split(",").map(s => s.trim().toUpperCase()).filter(Boolean) })} placeholder="US,GB,IN,BD" />
+                  <p className="text-xs text-muted-foreground mt-1">Examples: US (United States), GB (United Kingdom), IN (India), BD (Bangladesh)</p>
+                </div>
+                <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/40">
+                  <div>
+                    <Label>Block VPN / Proxy users</Label>
+                    <p className="text-xs text-muted-foreground">Detects VPN/proxy via IP threat scoring (requires Cloudflare Pro).</p>
+                  </div>
+                  <Switch checked={settings.block_vpn} onCheckedChange={(v) => setSettings({ ...settings, block_vpn: v })} />
+                </div>
+                <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/40">
+                  <div>
+                    <Label>Require KYC before withdrawal</Label>
+                    <p className="text-xs text-muted-foreground">Users must be verified before they can request withdrawals.</p>
+                  </div>
+                  <Switch checked={settings.kyc_required_for_withdrawal} onCheckedChange={(v) => setSettings({ ...settings, kyc_required_for_withdrawal: v })} />
+                </div>
+                <Button onClick={saveSettings} className="gradient-bg text-primary-foreground">Save Geo Settings</Button>
+              </div>
+            </>
+          )}
+        </TabsContent>
+
         <TabsContent value="settings" className="glass-strong p-6 rounded-2xl mt-4 space-y-3">
           {settings && (
             <div className="grid md:grid-cols-2 gap-3">
