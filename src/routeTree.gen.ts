@@ -13,6 +13,7 @@ import { Route as WithdrawRouteImport } from './routes/withdraw'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as SpinRouteImport } from './routes/spin'
 import { Route as ReferralRouteImport } from './routes/referral'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -40,6 +41,11 @@ const SpinRoute = SpinRouteImport.update({
 const ReferralRoute = ReferralRouteImport.update({
   id: '/referral',
   path: '/referral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerRoute = OwnerRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/owner': typeof OwnerRoute
+  '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/owner': typeof OwnerRoute
+  '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/owner': typeof OwnerRoute
+  '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/owner'
+    | '/profile'
     | '/referral'
     | '/spin'
     | '/tasks'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/owner'
+    | '/profile'
     | '/referral'
     | '/spin'
     | '/tasks'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/owner'
+    | '/profile'
     | '/referral'
     | '/spin'
     | '/tasks'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   OwnerRoute: typeof OwnerRoute
+  ProfileRoute: typeof ProfileRoute
   ReferralRoute: typeof ReferralRoute
   SpinRoute: typeof SpinRoute
   TasksRoute: typeof TasksRoute
@@ -214,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: '/referral'
       fullPath: '/referral'
       preLoaderRoute: typeof ReferralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/owner': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   OwnerRoute: OwnerRoute,
+  ProfileRoute: ProfileRoute,
   ReferralRoute: ReferralRoute,
   SpinRoute: SpinRoute,
   TasksRoute: TasksRoute,

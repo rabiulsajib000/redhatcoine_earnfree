@@ -3,6 +3,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { SettingsProvider, useSettings } from "@/contexts/SettingsContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { GeoGate } from "@/components/GeoGate";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
@@ -68,14 +69,16 @@ function RootComponent() {
     <AuthProvider>
       <SettingsProvider>
         <MaintenanceGate>
-          <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-1">
-              <Outlet />
-            </main>
-            <Footer />
-          </div>
-          <Toaster theme="dark" position="top-right" />
+          <GeoGate>
+            <div className="min-h-screen flex flex-col">
+              <Navbar />
+              <main className="flex-1">
+                <Outlet />
+              </main>
+              <Footer />
+            </div>
+            <Toaster theme="dark" position="top-right" />
+          </GeoGate>
         </MaintenanceGate>
       </SettingsProvider>
     </AuthProvider>
