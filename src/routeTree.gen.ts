@@ -20,6 +20,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ApiGeoRouteImport } from './routes/api/geo'
 
 const WithdrawRoute = WithdrawRouteImport.update({
   id: '/withdraw',
@@ -76,6 +77,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGeoRoute = ApiGeoRouteImport.update({
+  id: '/api/geo',
+  path: '/api/geo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
+  '/api/geo': typeof ApiGeoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
+  '/api/geo': typeof ApiGeoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/spin': typeof SpinRoute
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
+  '/api/geo': typeof ApiGeoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/spin'
     | '/tasks'
     | '/withdraw'
+    | '/api/geo'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/spin'
     | '/tasks'
     | '/withdraw'
+    | '/api/geo'
     | '/blog/$slug'
     | '/blog'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/spin'
     | '/tasks'
     | '/withdraw'
+    | '/api/geo'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   SpinRoute: typeof SpinRoute
   TasksRoute: typeof TasksRoute
   WithdrawRoute: typeof WithdrawRoute
+  ApiGeoRoute: typeof ApiGeoRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/geo': {
+      id: '/api/geo'
+      path: '/api/geo'
+      fullPath: '/api/geo'
+      preLoaderRoute: typeof ApiGeoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   SpinRoute: SpinRoute,
   TasksRoute: TasksRoute,
   WithdrawRoute: WithdrawRoute,
+  ApiGeoRoute: ApiGeoRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
 }
