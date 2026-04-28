@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon } from "lucide-react";
+import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPanel,
@@ -33,7 +33,10 @@ function AdminPanel() {
   const [withdrawals, setWithdrawals] = useState<{ id: string; user_id: string; amount_usd: number; method: string; account_number: string; status: string; created_at: string }[]>([]);
   const [tasks, setTasks] = useState<{ id: string; title: string; reward_usd: number; duration_seconds: number; daily_limit: number; is_active: boolean }[]>([]);
   const [ads, setAds] = useState<{ id: string; name: string; slot_type: string; network: string; priority: number; is_active: boolean }[]>([]);
-  const [settings, setSettings] = useState<{ bdt_per_usd: number; daily_task_limit: number; daily_spin_limit: number; daily_bonus_usd: number; min_withdrawal_usd: number; maintenance_mode: boolean; site_name: string } | null>(null);
+  const [settings, setSettings] = useState<{ bdt_per_usd: number; daily_task_limit: number; daily_spin_limit: number; daily_bonus_usd: number; min_withdrawal_usd: number; maintenance_mode: boolean; site_name: string; allowed_countries: string[]; geo_restriction_enabled: boolean; block_vpn: boolean; kyc_required_for_withdrawal: boolean } | null>(null);
+  const [kycList, setKycList] = useState<{ id: string; user_id: string; full_name: string; country: string; id_type: string; status: string; admin_note: string | null; submitted_at: string; id_document_url: string; selfie_url: string }[]>([]);
+  const [kycNotes, setKycNotes] = useState<Record<string, string>>({});
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
   const loadAll = async () => {
     const [{ count: u }, { count: p }, { data: pAgg }, { count: a }] = await Promise.all([
