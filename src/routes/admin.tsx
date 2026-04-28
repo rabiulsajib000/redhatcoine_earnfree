@@ -178,6 +178,8 @@ function AdminPanel() {
           <TabsTrigger value="tasks">Tasks</TabsTrigger>
           <TabsTrigger value="ads">Ad Manager</TabsTrigger>
           <TabsTrigger value="notify">Notifications</TabsTrigger>
+          <TabsTrigger value="kyc"><Shield className="h-4 w-4 mr-1" />KYC</TabsTrigger>
+          <TabsTrigger value="geo"><Globe className="h-4 w-4 mr-1" />Geo & Anti-Cheat</TabsTrigger>
           <TabsTrigger value="settings"><SetIcon className="h-4 w-4 mr-1" />Settings</TabsTrigger>
         </TabsList>
 
