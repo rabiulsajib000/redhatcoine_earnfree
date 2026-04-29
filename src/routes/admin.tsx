@@ -40,6 +40,10 @@ function AdminPanel() {
   const [kycList, setKycList] = useState<{ id: string; user_id: string; full_name: string; country: string; id_type: string; status: string; admin_note: string | null; submitted_at: string; id_document_url: string; selfie_url: string }[]>([]);
   const [kycNotes, setKycNotes] = useState<Record<string, string>>({});
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const [deposits, setDeposits] = useState<DepositRow[]>([]);
+  const [depositNotes, setDepositNotes] = useState<Record<string, string>>({});
+  const [depositSignedUrls, setDepositSignedUrls] = useState<Record<string, string>>({});
+  const [gameSettings, setGameSettings] = useState<GameSettingsRow | null>(null);
 
   const loadAll = async () => {
     const [{ count: u }, { count: p }, { data: pAgg }, { count: a }] = await Promise.all([
