@@ -67,6 +67,10 @@ function AdminPanel() {
     setSettings(s as typeof settings);
     const { data: kycs } = await supabase.from("kyc_submissions").select("*").order("submitted_at", { ascending: false }).limit(50);
     setKycList(kycs ?? []);
+    const { data: deps } = await supabase.from("deposits").select("*").order("created_at", { ascending: false }).limit(100);
+    setDeposits((deps ?? []) as DepositRow[]);
+    const { data: gs } = await supabase.from("game_settings").select("*").eq("id", 1).maybeSingle();
+    if (gs) setGameSettings(gs as GameSettingsRow);
   };
 
   const getSignedUrl = async (path: string) => {
