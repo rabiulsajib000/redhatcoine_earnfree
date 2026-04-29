@@ -11,7 +11,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe } from "lucide-react";
+import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe, Gamepad2, DollarSign } from "lucide-react";
+
+interface DepositRow { id: string; user_id: string; amount_usd: number; payment_method: string; payment_account: string; transaction_id: string | null; screenshot_url: string; status: string; admin_note: string | null; created_at: string; }
+interface GameSettingsRow { id: number; aviator_enabled: boolean; chicken_enabled: boolean; house_edge_pct: number; min_bet_usd: number; max_bet_usd: number; min_crash_multiplier: number; max_crash_multiplier: number; wins_before_forced_loss: number; forced_loss_count: number; manual_mode: boolean; manual_next_outcome: string | null; }
 
 export const Route = createFileRoute("/admin")({
   component: AdminPanel,
