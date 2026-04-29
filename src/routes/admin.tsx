@@ -162,6 +162,38 @@ function AdminPanel() {
   const slotTypes = ["header", "footer", "sidebar", "popup", "task", "blog", "spin"];
   const networks = ["adsterra", "startio", "adsense", "admob", "custom"];
 
+  const getDepositSignedUrl = async (path: string) => {
+    if (depositSignedUrls[path]) return depositSignedUrls[path];
+    const { data } = await supabase.storage.from("deposit-proofs").createSignedUrl(path, 300);
+    if (data?.signedUrl) { setDepositSignedUrls(p => ({ ...p, [path]: data.signedUrl })); return data.signedUrl; }
+    return "";
+  };
+
+  const reviewDeposit = async (id: string, userId: string, amount: number, status: "approved" | "rejected") => {
+    const note = depositNotes[id] ?? null;
+    await supabase.from("deposits").update({ status, admin_note: note, reviewed_at: new Date().toISOString(), reviewed_by: user!.id }).eq("id", id);
+    if (status === "approved") {
+      const { data: prof } = await supabase.from("profiles").select("balance_usd").eq("id", userId).maybeSingle();
+      if (prof) await supabase.from("profiles").update({ balance_usd: Number(prof.balance_usd) + Number(amount) }).eq("id", userId);
+    }
+    await supabase.from("notifications").insert({
+      user_id: userId, title: `Deposit ${status}`,
+      body: status === "approved" ? `$${amount} added to your balance` : (note || "Deposit rejected"),
+      type: status === "approved" ? "success" : "error",
+    });
+    toast.success(`Deposit ${status}`);
+    loadAll();
+  };
+
+  const saveGameSettings = async () => {
+    if (!gameSettings) return;
+    const { id: _id, ...patch } = gameSettings;
+    void _id;
+    const { error } = await supabase.from("game_settings").update(patch).eq("id", 1);
+    if (error) return toast.error(error.message);
+    toast.success("Game settings saved");
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold gradient-text mb-1">Admin Panel</h1>
