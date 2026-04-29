@@ -57,6 +57,9 @@ export function Navbar() {
       {user && <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition" activeProps={{ className: "text-foreground" }}>Dashboard</Link>}
       {user && <Link to="/tasks" className="text-sm text-muted-foreground hover:text-foreground transition">Tasks</Link>}
       {user && <Link to="/spin" className="text-sm text-muted-foreground hover:text-foreground transition">Spin</Link>}
+      {user && <Link to="/aviator" className="text-sm text-muted-foreground hover:text-foreground transition">Aviator</Link>}
+      {user && <Link to="/chicken-road" className="text-sm text-muted-foreground hover:text-foreground transition">Chicken Road</Link>}
+      {user && <Link to="/deposit" className="text-sm text-muted-foreground hover:text-foreground transition">Deposit</Link>}
       {user && <Link to="/withdraw" className="text-sm text-muted-foreground hover:text-foreground transition">Withdraw</Link>}
       {user && <Link to="/referral" className="text-sm text-muted-foreground hover:text-foreground transition">Referral</Link>}
       {user && <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground transition">Profile</Link>}
