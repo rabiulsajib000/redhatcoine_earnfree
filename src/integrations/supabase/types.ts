@@ -146,6 +146,141 @@ export type Database = {
         }
         Relationships: []
       }
+      deposits: {
+        Row: {
+          admin_note: string | null
+          amount_usd: number
+          created_at: string
+          id: string
+          payment_account: string
+          payment_method: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          screenshot_url: string
+          status: string
+          transaction_id: string | null
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount_usd: number
+          created_at?: string
+          id?: string
+          payment_account: string
+          payment_method: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_url: string
+          status?: string
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount_usd?: number
+          created_at?: string
+          id?: string
+          payment_account?: string
+          payment_method?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_url?: string
+          status?: string
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      game_rounds: {
+        Row: {
+          bet_amount: number
+          cashed_out_at: number | null
+          crash_at: number | null
+          created_at: string
+          game: string
+          id: string
+          metadata: Json | null
+          multiplier: number
+          payout: number
+          result: string
+          user_id: string
+        }
+        Insert: {
+          bet_amount: number
+          cashed_out_at?: number | null
+          crash_at?: number | null
+          created_at?: string
+          game: string
+          id?: string
+          metadata?: Json | null
+          multiplier?: number
+          payout?: number
+          result: string
+          user_id: string
+        }
+        Update: {
+          bet_amount?: number
+          cashed_out_at?: number | null
+          crash_at?: number | null
+          created_at?: string
+          game?: string
+          id?: string
+          metadata?: Json | null
+          multiplier?: number
+          payout?: number
+          result?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      game_settings: {
+        Row: {
+          aviator_enabled: boolean
+          chicken_enabled: boolean
+          forced_loss_count: number
+          house_edge_pct: number
+          id: number
+          manual_mode: boolean
+          manual_next_outcome: string | null
+          max_bet_usd: number
+          max_crash_multiplier: number
+          min_bet_usd: number
+          min_crash_multiplier: number
+          updated_at: string
+          wins_before_forced_loss: number
+        }
+        Insert: {
+          aviator_enabled?: boolean
+          chicken_enabled?: boolean
+          forced_loss_count?: number
+          house_edge_pct?: number
+          id?: number
+          manual_mode?: boolean
+          manual_next_outcome?: string | null
+          max_bet_usd?: number
+          max_crash_multiplier?: number
+          min_bet_usd?: number
+          min_crash_multiplier?: number
+          updated_at?: string
+          wins_before_forced_loss?: number
+        }
+        Update: {
+          aviator_enabled?: boolean
+          chicken_enabled?: boolean
+          forced_loss_count?: number
+          house_edge_pct?: number
+          id?: number
+          manual_mode?: boolean
+          manual_next_outcome?: string | null
+          max_bet_usd?: number
+          max_crash_multiplier?: number
+          min_bet_usd?: number
+          min_crash_multiplier?: number
+          updated_at?: string
+          wins_before_forced_loss?: number
+        }
+        Relationships: []
+      }
       kyc_submissions: {
         Row: {
           admin_note: string | null
@@ -315,6 +450,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           balance_usd: number
+          bit_balance: number
           country: string | null
           created_at: string
           device_id: string | null
@@ -333,6 +469,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           balance_usd?: number
+          bit_balance?: number
           country?: string | null
           created_at?: string
           device_id?: string | null
@@ -351,6 +488,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           balance_usd?: number
+          bit_balance?: number
           country?: string | null
           created_at?: string
           device_id?: string | null

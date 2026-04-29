@@ -11,7 +11,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe } from "lucide-react";
+import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe, Gamepad2, DollarSign } from "lucide-react";
+
+interface DepositRow { id: string; user_id: string; amount_usd: number; payment_method: string; payment_account: string; transaction_id: string | null; screenshot_url: string; status: string; admin_note: string | null; created_at: string; }
+interface GameSettingsRow { id: number; aviator_enabled: boolean; chicken_enabled: boolean; house_edge_pct: number; min_bet_usd: number; max_bet_usd: number; min_crash_multiplier: number; max_crash_multiplier: number; wins_before_forced_loss: number; forced_loss_count: number; manual_mode: boolean; manual_next_outcome: string | null; }
 
 export const Route = createFileRoute("/admin")({
   component: AdminPanel,
@@ -37,6 +40,10 @@ function AdminPanel() {
   const [kycList, setKycList] = useState<{ id: string; user_id: string; full_name: string; country: string; id_type: string; status: string; admin_note: string | null; submitted_at: string; id_document_url: string; selfie_url: string }[]>([]);
   const [kycNotes, setKycNotes] = useState<Record<string, string>>({});
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const [deposits, setDeposits] = useState<DepositRow[]>([]);
+  const [depositNotes, setDepositNotes] = useState<Record<string, string>>({});
+  const [depositSignedUrls, setDepositSignedUrls] = useState<Record<string, string>>({});
+  const [gameSettings, setGameSettings] = useState<GameSettingsRow | null>(null);
 
   const loadAll = async () => {
     const [{ count: u }, { count: p }, { data: pAgg }, { count: a }] = await Promise.all([
@@ -60,6 +67,10 @@ function AdminPanel() {
     setSettings(s as typeof settings);
     const { data: kycs } = await supabase.from("kyc_submissions").select("*").order("submitted_at", { ascending: false }).limit(50);
     setKycList(kycs ?? []);
+    const { data: deps } = await supabase.from("deposits").select("*").order("created_at", { ascending: false }).limit(100);
+    setDeposits((deps ?? []) as DepositRow[]);
+    const { data: gs } = await supabase.from("game_settings").select("*").eq("id", 1).maybeSingle();
+    if (gs) setGameSettings(gs as GameSettingsRow);
   };
 
   const getSignedUrl = async (path: string) => {
@@ -151,6 +162,38 @@ function AdminPanel() {
   const slotTypes = ["header", "footer", "sidebar", "popup", "task", "blog", "spin"];
   const networks = ["adsterra", "startio", "adsense", "admob", "custom"];
 
+  const getDepositSignedUrl = async (path: string) => {
+    if (depositSignedUrls[path]) return depositSignedUrls[path];
+    const { data } = await supabase.storage.from("deposit-proofs").createSignedUrl(path, 300);
+    if (data?.signedUrl) { setDepositSignedUrls(p => ({ ...p, [path]: data.signedUrl })); return data.signedUrl; }
+    return "";
+  };
+
+  const reviewDeposit = async (id: string, userId: string, amount: number, status: "approved" | "rejected") => {
+    const note = depositNotes[id] ?? null;
+    await supabase.from("deposits").update({ status, admin_note: note, reviewed_at: new Date().toISOString(), reviewed_by: user!.id }).eq("id", id);
+    if (status === "approved") {
+      const { data: prof } = await supabase.from("profiles").select("balance_usd").eq("id", userId).maybeSingle();
+      if (prof) await supabase.from("profiles").update({ balance_usd: Number(prof.balance_usd) + Number(amount) }).eq("id", userId);
+    }
+    await supabase.from("notifications").insert({
+      user_id: userId, title: `Deposit ${status}`,
+      body: status === "approved" ? `$${amount} added to your balance` : (note || "Deposit rejected"),
+      type: status === "approved" ? "success" : "error",
+    });
+    toast.success(`Deposit ${status}`);
+    loadAll();
+  };
+
+  const saveGameSettings = async () => {
+    if (!gameSettings) return;
+    const { id: _id, ...patch } = gameSettings;
+    void _id;
+    const { error } = await supabase.from("game_settings").update(patch).eq("id", 1);
+    if (error) return toast.error(error.message);
+    toast.success("Game settings saved");
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold gradient-text mb-1">Admin Panel</h1>
@@ -174,6 +217,8 @@ function AdminPanel() {
       <Tabs defaultValue="withdrawals">
         <TabsList className="flex-wrap">
           <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
+          <TabsTrigger value="deposits"><DollarSign className="h-4 w-4 mr-1" />Deposits</TabsTrigger>
+          <TabsTrigger value="games"><Gamepad2 className="h-4 w-4 mr-1" />Games</TabsTrigger>
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="tasks">Tasks</TabsTrigger>
           <TabsTrigger value="ads">Ad Manager</TabsTrigger>
@@ -374,6 +419,90 @@ function AdminPanel() {
               <div className="flex items-center gap-3"><Switch checked={settings.maintenance_mode} onCheckedChange={(v) => setSettings({ ...settings, maintenance_mode: v })} /><Label>Maintenance mode</Label></div>
               <Button onClick={saveSettings} className="md:col-span-2 gradient-bg text-primary-foreground">Save Settings</Button>
             </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="deposits" className="glass-strong p-6 rounded-2xl mt-4">
+          <div className="space-y-2">
+            {deposits.map((d) => (
+              <div key={d.id} className="p-3 rounded-lg bg-secondary/40 flex flex-wrap items-start justify-between gap-3">
+                <div className="flex-1 min-w-[220px]">
+                  <div className="font-bold">${Number(d.amount_usd).toFixed(2)} <span className="text-xs uppercase text-muted-foreground">{d.payment_method}</span></div>
+                  <div className="text-xs text-muted-foreground">From: {d.payment_account} {d.transaction_id && `· TXN ${d.transaction_id}`}</div>
+                  <div className="text-xs text-muted-foreground">{new Date(d.created_at).toLocaleString()} · User {d.user_id.slice(0, 8)}</div>
+                  <button
+                    onClick={async () => { const u = await getDepositSignedUrl(d.screenshot_url); if (u) window.open(u, "_blank"); }}
+                    className="text-xs text-primary underline mt-1"
+                  >View screenshot →</button>
+                </div>
+                <div className="flex flex-col gap-1 items-end">
+                  <span className={`text-xs px-2 py-1 rounded-full font-bold ${
+                    d.status === "approved" ? "bg-success/20 text-success" :
+                    d.status === "rejected" ? "bg-destructive/20 text-destructive" :
+                    "bg-warning/20 text-warning"
+                  }`}>{d.status.toUpperCase()}</span>
+                  {d.status === "pending" && (
+                    <>
+                      <Input placeholder="Note (optional)" className="text-xs h-8 w-48"
+                        value={depositNotes[d.id] ?? ""}
+                        onChange={(e) => setDepositNotes(p => ({ ...p, [d.id]: e.target.value }))} />
+                      <div className="flex gap-1">
+                        <Button size="sm" onClick={() => reviewDeposit(d.id, d.user_id, Number(d.amount_usd), "approved")}>Approve</Button>
+                        <Button size="sm" variant="destructive" onClick={() => reviewDeposit(d.id, d.user_id, Number(d.amount_usd), "rejected")}>Reject</Button>
+                      </div>
+                    </>
+                  )}
+                  {d.admin_note && <div className="text-xs text-muted-foreground max-w-[200px]">{d.admin_note}</div>}
+                </div>
+              </div>
+            ))}
+            {deposits.length === 0 && <p className="text-sm text-muted-foreground">No deposits yet.</p>}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="games" className="glass-strong p-6 rounded-2xl mt-4 space-y-4">
+          {gameSettings && (
+            <>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/40">
+                  <Label>Aviator enabled</Label>
+                  <Switch checked={gameSettings.aviator_enabled} onCheckedChange={(v) => setGameSettings({ ...gameSettings, aviator_enabled: v })} />
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/40">
+                  <Label>Chicken Road enabled</Label>
+                  <Switch checked={gameSettings.chicken_enabled} onCheckedChange={(v) => setGameSettings({ ...gameSettings, chicken_enabled: v })} />
+                </div>
+                <div><Label>House edge %</Label><Input type="number" step="0.5" value={gameSettings.house_edge_pct} onChange={(e) => setGameSettings({ ...gameSettings, house_edge_pct: parseFloat(e.target.value) })} /></div>
+                <div><Label>Min bet (USD)</Label><Input type="number" step="0.01" value={gameSettings.min_bet_usd} onChange={(e) => setGameSettings({ ...gameSettings, min_bet_usd: parseFloat(e.target.value) })} /></div>
+                <div><Label>Max bet (USD)</Label><Input type="number" step="0.01" value={gameSettings.max_bet_usd} onChange={(e) => setGameSettings({ ...gameSettings, max_bet_usd: parseFloat(e.target.value) })} /></div>
+                <div><Label>Max crash multiplier</Label><Input type="number" step="0.5" value={gameSettings.max_crash_multiplier} onChange={(e) => setGameSettings({ ...gameSettings, max_crash_multiplier: parseFloat(e.target.value) })} /></div>
+                <div><Label>Wins before forced loss</Label><Input type="number" value={gameSettings.wins_before_forced_loss} onChange={(e) => setGameSettings({ ...gameSettings, wins_before_forced_loss: parseInt(e.target.value) })} /></div>
+                <div><Label>Forced loss count</Label><Input type="number" value={gameSettings.forced_loss_count} onChange={(e) => setGameSettings({ ...gameSettings, forced_loss_count: parseInt(e.target.value) })} /></div>
+              </div>
+              <div className="p-4 rounded-lg bg-primary/10 border border-primary/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-base">Manual mode (override RNG)</Label>
+                    <p className="text-xs text-muted-foreground">When ON, every next round uses the outcome below instead of random.</p>
+                  </div>
+                  <Switch checked={gameSettings.manual_mode} onCheckedChange={(v) => setGameSettings({ ...gameSettings, manual_mode: v })} />
+                </div>
+                {gameSettings.manual_mode && (
+                  <Select value={gameSettings.manual_next_outcome ?? "random"} onValueChange={(v) => setGameSettings({ ...gameSettings, manual_next_outcome: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="win">Force WIN (high multiplier / chicken survives)</SelectItem>
+                      <SelectItem value="loss">Force LOSS (instant crash / chicken dies)</SelectItem>
+                      <SelectItem value="random">Random</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+              <Button onClick={saveGameSettings} className="gradient-bg text-primary-foreground">Save Game Settings</Button>
+              <p className="text-xs text-muted-foreground">
+                Tip: Set "Wins before forced loss" = 5 and "Forced loss count" = 3 to automatically make any user lose 3 rounds after 5 wins.
+              </p>
+            </>
           )}
         </TabsContent>
       </Tabs>

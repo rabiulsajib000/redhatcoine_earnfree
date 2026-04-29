@@ -15,7 +15,10 @@ import { Route as SpinRouteImport } from './routes/spin'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as OwnerRouteImport } from './routes/owner'
+import { Route as DepositRouteImport } from './routes/deposit'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as ChickenRoadRouteImport } from './routes/chicken-road'
+import { Route as AviatorRouteImport } from './routes/aviator'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -53,9 +56,24 @@ const OwnerRoute = OwnerRouteImport.update({
   path: '/owner',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DepositRoute = DepositRouteImport.update({
+  id: '/deposit',
+  path: '/deposit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChickenRoadRoute = ChickenRoadRouteImport.update({
+  id: '/chicken-road',
+  path: '/chicken-road',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AviatorRoute = AviatorRouteImport.update({
+  id: '/aviator',
+  path: '/aviator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -93,7 +111,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/aviator': typeof AviatorRoute
+  '/chicken-road': typeof ChickenRoadRoute
   '/dashboard': typeof DashboardRoute
+  '/deposit': typeof DepositRoute
   '/owner': typeof OwnerRoute
   '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
@@ -108,7 +129,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/aviator': typeof AviatorRoute
+  '/chicken-road': typeof ChickenRoadRoute
   '/dashboard': typeof DashboardRoute
+  '/deposit': typeof DepositRoute
   '/owner': typeof OwnerRoute
   '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
@@ -124,7 +148,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/aviator': typeof AviatorRoute
+  '/chicken-road': typeof ChickenRoadRoute
   '/dashboard': typeof DashboardRoute
+  '/deposit': typeof DepositRoute
   '/owner': typeof OwnerRoute
   '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
@@ -141,7 +168,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/aviator'
+    | '/chicken-road'
     | '/dashboard'
+    | '/deposit'
     | '/owner'
     | '/profile'
     | '/referral'
@@ -156,7 +186,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/aviator'
+    | '/chicken-road'
     | '/dashboard'
+    | '/deposit'
     | '/owner'
     | '/profile'
     | '/referral'
@@ -171,7 +204,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/aviator'
+    | '/chicken-road'
     | '/dashboard'
+    | '/deposit'
     | '/owner'
     | '/profile'
     | '/referral'
@@ -187,7 +223,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  AviatorRoute: typeof AviatorRoute
+  ChickenRoadRoute: typeof ChickenRoadRoute
   DashboardRoute: typeof DashboardRoute
+  DepositRoute: typeof DepositRoute
   OwnerRoute: typeof OwnerRoute
   ProfileRoute: typeof ProfileRoute
   ReferralRoute: typeof ReferralRoute
@@ -243,11 +282,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/deposit': {
+      id: '/deposit'
+      path: '/deposit'
+      fullPath: '/deposit'
+      preLoaderRoute: typeof DepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chicken-road': {
+      id: '/chicken-road'
+      path: '/chicken-road'
+      fullPath: '/chicken-road'
+      preLoaderRoute: typeof ChickenRoadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aviator': {
+      id: '/aviator'
+      path: '/aviator'
+      fullPath: '/aviator'
+      preLoaderRoute: typeof AviatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -299,7 +359,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  AviatorRoute: AviatorRoute,
+  ChickenRoadRoute: ChickenRoadRoute,
   DashboardRoute: DashboardRoute,
+  DepositRoute: DepositRoute,
   OwnerRoute: OwnerRoute,
   ProfileRoute: ProfileRoute,
   ReferralRoute: ReferralRoute,
