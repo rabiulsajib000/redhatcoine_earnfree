@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe, Gamepad2, DollarSign } from "lucide-react";
+import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe, Gamepad2, DollarSign, Sparkles, Loader2 } from "lucide-react";
 
 interface DepositRow { id: string; user_id: string; amount_usd: number; payment_method: string; payment_account: string; transaction_id: string | null; screenshot_url: string; status: string; admin_note: string | null; created_at: string; }
 interface GameSettingsRow { id: number; aviator_enabled: boolean; chicken_enabled: boolean; house_edge_pct: number; min_bet_usd: number; max_bet_usd: number; min_crash_multiplier: number; max_crash_multiplier: number; wins_before_forced_loss: number; forced_loss_count: number; manual_mode: boolean; manual_next_outcome: string | null; }
@@ -194,6 +194,41 @@ function AdminPanel() {
     toast.success("Game settings saved");
   };
 
+  // AI Blog generator
+  const [aiBlog, setAiBlog] = useState({ topic: "", model: "google/gemini-2.5-flash", language: "en", publish: false });
+  const [aiBusy, setAiBusy] = useState(false);
+  const [recentPosts, setRecentPosts] = useState<{ id: string; title: string; slug: string; is_published: boolean; created_at: string }[]>([]);
+  const loadRecentPosts = async () => {
+    const { data } = await supabase.from("blog_posts").select("id,title,slug,is_published,created_at").order("created_at", { ascending: false }).limit(10);
+    setRecentPosts(data ?? []);
+  };
+  useEffect(() => { if (isStaff) loadRecentPosts(); }, [isStaff]);
+
+  const generateBlog = async () => {
+    if (!aiBlog.topic.trim()) return toast.error("Topic required");
+    setAiBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("ai-blog-generate", { body: aiBlog });
+      if (error) throw error;
+      if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
+      toast.success(`Post created${aiBlog.publish ? " & published" : " as draft"}`);
+      setAiBlog({ ...aiBlog, topic: "" });
+      loadRecentPosts();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally { setAiBusy(false); }
+  };
+
+  const togglePublish = async (id: string, publish: boolean) => {
+    await supabase.from("blog_posts").update({ is_published: publish, published_at: publish ? new Date().toISOString() : null }).eq("id", id);
+    loadRecentPosts();
+  };
+  const deletePost = async (id: string) => {
+    if (!confirm("Delete this post?")) return;
+    await supabase.from("blog_posts").delete().eq("id", id);
+    loadRecentPosts();
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold gradient-text mb-1">Admin Panel</h1>
@@ -219,6 +254,7 @@ function AdminPanel() {
           <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
           <TabsTrigger value="deposits"><DollarSign className="h-4 w-4 mr-1" />Deposits</TabsTrigger>
           <TabsTrigger value="games"><Gamepad2 className="h-4 w-4 mr-1" />Games</TabsTrigger>
+          <TabsTrigger value="aiblog"><Sparkles className="h-4 w-4 mr-1" />AI Blog</TabsTrigger>
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="tasks">Tasks</TabsTrigger>
           <TabsTrigger value="ads">Ad Manager</TabsTrigger>
@@ -504,6 +540,77 @@ function AdminPanel() {
               </p>
             </>
           )}
+        </TabsContent>
+
+        <TabsContent value="aiblog" className="glass-strong p-6 rounded-2xl mt-4 space-y-4">
+          <div>
+            <h3 className="font-bold flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" />AI Blog Generator</h3>
+            <p className="text-xs text-muted-foreground">Generate SEO-optimized blog posts using Lovable AI. Posts are saved to your blog and visible at /blog.</p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-3">
+            <div className="md:col-span-2">
+              <Label>Topic / target keyword</Label>
+              <Input
+                placeholder="e.g. How to earn $5/day from referrals"
+                value={aiBlog.topic}
+                onChange={(e) => setAiBlog({ ...aiBlog, topic: e.target.value })}
+                disabled={aiBusy}
+              />
+            </div>
+            <div>
+              <Label>Model</Label>
+              <Select value={aiBlog.model} onValueChange={(v) => setAiBlog({ ...aiBlog, model: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="google/gemini-2.5-flash">Gemini 2.5 Flash (fast, cheap)</SelectItem>
+                  <SelectItem value="google/gemini-2.5-pro">Gemini 2.5 Pro (highest quality)</SelectItem>
+                  <SelectItem value="openai/gpt-5-mini">GPT-5 Mini (balanced)</SelectItem>
+                  <SelectItem value="openai/gpt-5">GPT-5 (premium)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Language</Label>
+              <Select value={aiBlog.language} onValueChange={(v) => setAiBlog({ ...aiBlog, language: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="bn">Bengali (বাংলা)</SelectItem>
+                  <SelectItem value="hi">Hindi</SelectItem>
+                  <SelectItem value="es">Spanish</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-3 md:col-span-2 p-3 rounded-lg bg-secondary/40">
+              <Switch checked={aiBlog.publish} onCheckedChange={(v) => setAiBlog({ ...aiBlog, publish: v })} />
+              <Label>Publish immediately (otherwise saved as draft)</Label>
+            </div>
+            <Button onClick={generateBlog} disabled={aiBusy} className="md:col-span-2 gradient-bg text-primary-foreground glow">
+              {aiBusy ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Generating...</>) : (<><Sparkles className="h-4 w-4 mr-2" />Generate Post</>)}
+            </Button>
+          </div>
+
+          <div>
+            <h4 className="font-bold mt-4 mb-2 text-sm">Recent posts</h4>
+            <div className="space-y-2">
+              {recentPosts.map((p) => (
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-secondary/40">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold truncate">{p.title}</div>
+                    <div className="text-xs text-muted-foreground">/{p.slug} · {new Date(p.created_at).toLocaleString()}</div>
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <span className={`text-xs px-2 py-1 rounded-full ${p.is_published ? "bg-success/20 text-success" : "bg-warning/20 text-warning"}`}>
+                      {p.is_published ? "PUBLISHED" : "DRAFT"}
+                    </span>
+                    <Switch checked={p.is_published} onCheckedChange={(v) => togglePublish(p.id, v)} />
+                    <Button size="sm" variant="destructive" onClick={() => deletePost(p.id)}>Delete</Button>
+                  </div>
+                </div>
+              ))}
+              {recentPosts.length === 0 && <p className="text-sm text-muted-foreground">No posts yet — generate your first one above!</p>}
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
     </div>
