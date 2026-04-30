@@ -4,6 +4,7 @@ import { SettingsProvider, useSettings } from "@/contexts/SettingsContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GeoGate } from "@/components/GeoGate";
+import { AIChatWidget } from "@/components/AIChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
@@ -77,6 +78,7 @@ function RootComponent() {
               </main>
               <Footer />
             </div>
+            <AIChatWidget />
             <Toaster theme="dark" position="top-right" />
           </GeoGate>
         </MaintenanceGate>
