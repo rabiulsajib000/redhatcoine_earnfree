@@ -541,6 +541,77 @@ function AdminPanel() {
             </>
           )}
         </TabsContent>
+
+        <TabsContent value="aiblog" className="glass-strong p-6 rounded-2xl mt-4 space-y-4">
+          <div>
+            <h3 className="font-bold flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" />AI Blog Generator</h3>
+            <p className="text-xs text-muted-foreground">Generate SEO-optimized blog posts using Lovable AI. Posts are saved to your blog and visible at /blog.</p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-3">
+            <div className="md:col-span-2">
+              <Label>Topic / target keyword</Label>
+              <Input
+                placeholder="e.g. How to earn $5/day from referrals"
+                value={aiBlog.topic}
+                onChange={(e) => setAiBlog({ ...aiBlog, topic: e.target.value })}
+                disabled={aiBusy}
+              />
+            </div>
+            <div>
+              <Label>Model</Label>
+              <Select value={aiBlog.model} onValueChange={(v) => setAiBlog({ ...aiBlog, model: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="google/gemini-2.5-flash">Gemini 2.5 Flash (fast, cheap)</SelectItem>
+                  <SelectItem value="google/gemini-2.5-pro">Gemini 2.5 Pro (highest quality)</SelectItem>
+                  <SelectItem value="openai/gpt-5-mini">GPT-5 Mini (balanced)</SelectItem>
+                  <SelectItem value="openai/gpt-5">GPT-5 (premium)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Language</Label>
+              <Select value={aiBlog.language} onValueChange={(v) => setAiBlog({ ...aiBlog, language: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="bn">Bengali (বাংলা)</SelectItem>
+                  <SelectItem value="hi">Hindi</SelectItem>
+                  <SelectItem value="es">Spanish</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-3 md:col-span-2 p-3 rounded-lg bg-secondary/40">
+              <Switch checked={aiBlog.publish} onCheckedChange={(v) => setAiBlog({ ...aiBlog, publish: v })} />
+              <Label>Publish immediately (otherwise saved as draft)</Label>
+            </div>
+            <Button onClick={generateBlog} disabled={aiBusy} className="md:col-span-2 gradient-bg text-primary-foreground glow">
+              {aiBusy ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Generating...</>) : (<><Sparkles className="h-4 w-4 mr-2" />Generate Post</>)}
+            </Button>
+          </div>
+
+          <div>
+            <h4 className="font-bold mt-4 mb-2 text-sm">Recent posts</h4>
+            <div className="space-y-2">
+              {recentPosts.map((p) => (
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-secondary/40">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold truncate">{p.title}</div>
+                    <div className="text-xs text-muted-foreground">/{p.slug} · {new Date(p.created_at).toLocaleString()}</div>
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <span className={`text-xs px-2 py-1 rounded-full ${p.is_published ? "bg-success/20 text-success" : "bg-warning/20 text-warning"}`}>
+                      {p.is_published ? "PUBLISHED" : "DRAFT"}
+                    </span>
+                    <Switch checked={p.is_published} onCheckedChange={(v) => togglePublish(p.id, v)} />
+                    <Button size="sm" variant="destructive" onClick={() => deletePost(p.id)}>Delete</Button>
+                  </div>
+                </div>
+              ))}
+              {recentPosts.length === 0 && <p className="text-sm text-muted-foreground">No posts yet — generate your first one above!</p>}
+            </div>
+          </div>
+        </TabsContent>
       </Tabs>
     </div>
   );
