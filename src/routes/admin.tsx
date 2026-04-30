@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe, Gamepad2, DollarSign } from "lucide-react";
+import { Users, Wallet, Megaphone, ListChecks, Settings as SetIcon, Shield, Globe, Gamepad2, DollarSign, Sparkles, Loader2 } from "lucide-react";
 
 interface DepositRow { id: string; user_id: string; amount_usd: number; payment_method: string; payment_account: string; transaction_id: string | null; screenshot_url: string; status: string; admin_note: string | null; created_at: string; }
 interface GameSettingsRow { id: number; aviator_enabled: boolean; chicken_enabled: boolean; house_edge_pct: number; min_bet_usd: number; max_bet_usd: number; min_crash_multiplier: number; max_crash_multiplier: number; wins_before_forced_loss: number; forced_loss_count: number; manual_mode: boolean; manual_next_outcome: string | null; }
@@ -192,6 +192,41 @@ function AdminPanel() {
     const { error } = await supabase.from("game_settings").update(patch).eq("id", 1);
     if (error) return toast.error(error.message);
     toast.success("Game settings saved");
+  };
+
+  // AI Blog generator
+  const [aiBlog, setAiBlog] = useState({ topic: "", model: "google/gemini-2.5-flash", language: "en", publish: false });
+  const [aiBusy, setAiBusy] = useState(false);
+  const [recentPosts, setRecentPosts] = useState<{ id: string; title: string; slug: string; is_published: boolean; created_at: string }[]>([]);
+  const loadRecentPosts = async () => {
+    const { data } = await supabase.from("blog_posts").select("id,title,slug,is_published,created_at").order("created_at", { ascending: false }).limit(10);
+    setRecentPosts(data ?? []);
+  };
+  useEffect(() => { if (isStaff) loadRecentPosts(); }, [isStaff]);
+
+  const generateBlog = async () => {
+    if (!aiBlog.topic.trim()) return toast.error("Topic required");
+    setAiBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("ai-blog-generate", { body: aiBlog });
+      if (error) throw error;
+      if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
+      toast.success(`Post created${aiBlog.publish ? " & published" : " as draft"}`);
+      setAiBlog({ ...aiBlog, topic: "" });
+      loadRecentPosts();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally { setAiBusy(false); }
+  };
+
+  const togglePublish = async (id: string, publish: boolean) => {
+    await supabase.from("blog_posts").update({ is_published: publish, published_at: publish ? new Date().toISOString() : null }).eq("id", id);
+    loadRecentPosts();
+  };
+  const deletePost = async (id: string) => {
+    if (!confirm("Delete this post?")) return;
+    await supabase.from("blog_posts").delete().eq("id", id);
+    loadRecentPosts();
   };
 
   return (
