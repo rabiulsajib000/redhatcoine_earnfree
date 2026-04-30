@@ -254,6 +254,7 @@ function AdminPanel() {
           <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
           <TabsTrigger value="deposits"><DollarSign className="h-4 w-4 mr-1" />Deposits</TabsTrigger>
           <TabsTrigger value="games"><Gamepad2 className="h-4 w-4 mr-1" />Games</TabsTrigger>
+          <TabsTrigger value="aiblog"><Sparkles className="h-4 w-4 mr-1" />AI Blog</TabsTrigger>
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="tasks">Tasks</TabsTrigger>
           <TabsTrigger value="ads">Ad Manager</TabsTrigger>
