@@ -22,15 +22,51 @@ function NotFoundComponent() {
   );
 }
 
+const SITE_NAME = "EarnHub";
+const SITE_DESC = "Premium earning platform. Complete tasks, spin the wheel, refer friends, and withdraw via bKash, Nagad, PayPal or Stripe.";
+
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  description: SITE_DESC,
+  url: "/",
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  description: SITE_DESC,
+  url: "/",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: "/blog?q={search_term_string}",
+    "query-input": "required name=search_term_string",
+  },
+};
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "robots", content: "index, follow" },
       { title: "EarnHub — Earn Money Online with Tasks, Spins & Referrals" },
-      { name: "description", content: "Premium earning platform. Complete tasks, spin the wheel, refer friends, and withdraw via bKash, Nagad, PayPal or Stripe." },
+      { name: "description", content: SITE_DESC },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "EarnHub — Earn Money Online" },
+      { property: "og:description", content: SITE_DESC },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "EarnHub — Earn Money Online" },
+      { name: "twitter:description", content: SITE_DESC },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(orgJsonLd) },
+      { type: "application/ld+json", children: JSON.stringify(websiteJsonLd) },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,

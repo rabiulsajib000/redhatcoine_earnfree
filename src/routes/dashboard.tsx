@@ -10,6 +10,13 @@ import { AdSlot } from "@/components/AdSlot";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
+  head: () => ({
+    meta: [
+      { title: "Dashboard — EarnHub" },
+      { name: "description", content: "Your EarnHub earnings dashboard. Claim daily bonuses, track tasks, referrals and balance." },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
 });
 
 function Dashboard() {

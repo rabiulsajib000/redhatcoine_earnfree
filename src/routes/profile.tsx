@@ -11,6 +11,13 @@ import { Shield, CheckCircle2, Clock, XCircle, Globe } from "lucide-react";
 
 export const Route = createFileRoute("/profile")({
   component: ProfilePage,
+  head: () => ({
+    meta: [
+      { title: "My Profile & KYC Verification — EarnHub" },
+      { name: "description", content: "Manage your EarnHub profile, complete KYC verification, and track your earnings." },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
 });
 
 interface Profile {

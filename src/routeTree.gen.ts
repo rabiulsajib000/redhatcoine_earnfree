@@ -15,6 +15,7 @@ import { Route as SpinRouteImport } from './routes/spin'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as OwnerRouteImport } from './routes/owner'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as DepositRouteImport } from './routes/deposit'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ChickenRoadRouteImport } from './routes/chicken-road'
@@ -24,6 +25,8 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ApiSitemapRouteImport } from './routes/api/sitemap'
+import { Route as ApiRobotsRouteImport } from './routes/api/robots'
 import { Route as ApiGeoRouteImport } from './routes/api/geo'
 
 const WithdrawRoute = WithdrawRouteImport.update({
@@ -54,6 +57,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const OwnerRoute = OwnerRouteImport.update({
   id: '/owner',
   path: '/owner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DepositRoute = DepositRouteImport.update({
@@ -101,6 +109,16 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSitemapRoute = ApiSitemapRouteImport.update({
+  id: '/api/sitemap',
+  path: '/api/sitemap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRobotsRoute = ApiRobotsRouteImport.update({
+  id: '/api/robots',
+  path: '/api/robots',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGeoRoute = ApiGeoRouteImport.update({
   id: '/api/geo',
   path: '/api/geo',
@@ -115,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/chicken-road': typeof ChickenRoadRoute
   '/dashboard': typeof DashboardRoute
   '/deposit': typeof DepositRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/owner': typeof OwnerRoute
   '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
@@ -122,6 +141,8 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
   '/api/geo': typeof ApiGeoRoute
+  '/api/robots': typeof ApiRobotsRoute
+  '/api/sitemap': typeof ApiSitemapRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -133,6 +154,7 @@ export interface FileRoutesByTo {
   '/chicken-road': typeof ChickenRoadRoute
   '/dashboard': typeof DashboardRoute
   '/deposit': typeof DepositRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/owner': typeof OwnerRoute
   '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
@@ -140,6 +162,8 @@ export interface FileRoutesByTo {
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
   '/api/geo': typeof ApiGeoRoute
+  '/api/robots': typeof ApiRobotsRoute
+  '/api/sitemap': typeof ApiSitemapRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
 }
@@ -152,6 +176,7 @@ export interface FileRoutesById {
   '/chicken-road': typeof ChickenRoadRoute
   '/dashboard': typeof DashboardRoute
   '/deposit': typeof DepositRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/owner': typeof OwnerRoute
   '/profile': typeof ProfileRoute
   '/referral': typeof ReferralRoute
@@ -159,6 +184,8 @@ export interface FileRoutesById {
   '/tasks': typeof TasksRoute
   '/withdraw': typeof WithdrawRoute
   '/api/geo': typeof ApiGeoRoute
+  '/api/robots': typeof ApiRobotsRoute
+  '/api/sitemap': typeof ApiSitemapRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -172,6 +199,7 @@ export interface FileRouteTypes {
     | '/chicken-road'
     | '/dashboard'
     | '/deposit'
+    | '/leaderboard'
     | '/owner'
     | '/profile'
     | '/referral'
@@ -179,6 +207,8 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/withdraw'
     | '/api/geo'
+    | '/api/robots'
+    | '/api/sitemap'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -190,6 +220,7 @@ export interface FileRouteTypes {
     | '/chicken-road'
     | '/dashboard'
     | '/deposit'
+    | '/leaderboard'
     | '/owner'
     | '/profile'
     | '/referral'
@@ -197,6 +228,8 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/withdraw'
     | '/api/geo'
+    | '/api/robots'
+    | '/api/sitemap'
     | '/blog/$slug'
     | '/blog'
   id:
@@ -208,6 +241,7 @@ export interface FileRouteTypes {
     | '/chicken-road'
     | '/dashboard'
     | '/deposit'
+    | '/leaderboard'
     | '/owner'
     | '/profile'
     | '/referral'
@@ -215,6 +249,8 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/withdraw'
     | '/api/geo'
+    | '/api/robots'
+    | '/api/sitemap'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesById: FileRoutesById
@@ -227,6 +263,7 @@ export interface RootRouteChildren {
   ChickenRoadRoute: typeof ChickenRoadRoute
   DashboardRoute: typeof DashboardRoute
   DepositRoute: typeof DepositRoute
+  LeaderboardRoute: typeof LeaderboardRoute
   OwnerRoute: typeof OwnerRoute
   ProfileRoute: typeof ProfileRoute
   ReferralRoute: typeof ReferralRoute
@@ -234,6 +271,8 @@ export interface RootRouteChildren {
   TasksRoute: typeof TasksRoute
   WithdrawRoute: typeof WithdrawRoute
   ApiGeoRoute: typeof ApiGeoRoute
+  ApiRobotsRoute: typeof ApiRobotsRoute
+  ApiSitemapRoute: typeof ApiSitemapRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
@@ -280,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/owner'
       fullPath: '/owner'
       preLoaderRoute: typeof OwnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/deposit': {
@@ -345,6 +391,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/sitemap': {
+      id: '/api/sitemap'
+      path: '/api/sitemap'
+      fullPath: '/api/sitemap'
+      preLoaderRoute: typeof ApiSitemapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/robots': {
+      id: '/api/robots'
+      path: '/api/robots'
+      fullPath: '/api/robots'
+      preLoaderRoute: typeof ApiRobotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/geo': {
       id: '/api/geo'
       path: '/api/geo'
@@ -363,6 +423,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChickenRoadRoute: ChickenRoadRoute,
   DashboardRoute: DashboardRoute,
   DepositRoute: DepositRoute,
+  LeaderboardRoute: LeaderboardRoute,
   OwnerRoute: OwnerRoute,
   ProfileRoute: ProfileRoute,
   ReferralRoute: ReferralRoute,
@@ -370,6 +431,8 @@ const rootRouteChildren: RootRouteChildren = {
   TasksRoute: TasksRoute,
   WithdrawRoute: WithdrawRoute,
   ApiGeoRoute: ApiGeoRoute,
+  ApiRobotsRoute: ApiRobotsRoute,
+  ApiSitemapRoute: ApiSitemapRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
 }
