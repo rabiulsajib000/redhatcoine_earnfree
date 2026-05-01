@@ -10,6 +10,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/referral")({
   component: ReferralPage,
+  head: () => ({
+    meta: [
+      { title: "Referral Program — Earn for Every Friend | EarnHub" },
+      { name: "description", content: "Invite friends to EarnHub and earn a bonus for every signup. Share on WhatsApp, Telegram, Facebook, or X." },
+      { property: "og:title", content: "Earn money by inviting friends — EarnHub" },
+      { property: "og:description", content: "Get a bonus for every friend who joins through your referral link." },
+    ],
+  }),
 });
 
 function ReferralPage() {
