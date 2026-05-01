@@ -76,6 +76,8 @@ function ReferralPage() {
           <Button asChild variant="outline" size="sm"><a href={`https://wa.me/?text=${encodeURIComponent(`Earn money with EarnHub: ${link}`)}`} target="_blank" rel="noopener noreferrer"><Share2 className="h-4 w-4 mr-2" />WhatsApp</a></Button>
           <Button asChild variant="outline" size="sm"><a href={`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Earn money online with EarnHub")}`} target="_blank" rel="noopener noreferrer"><Share2 className="h-4 w-4 mr-2" />Telegram</a></Button>
           <Button asChild variant="outline" size="sm"><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer"><Share2 className="h-4 w-4 mr-2" />Facebook</a></Button>
+          <Button asChild variant="outline" size="sm"><a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent("Earn real money online with EarnHub 💸")}&url=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer"><Share2 className="h-4 w-4 mr-2" />X / Twitter</a></Button>
+          <Button asChild variant="outline" size="sm"><a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer"><Share2 className="h-4 w-4 mr-2" />LinkedIn</a></Button>
         </div>
       </div>
 
